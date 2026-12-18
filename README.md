@@ -28,7 +28,7 @@ export PHOEBUS=/path/to/phoebus        # the folder holding product-*.jar
 ./run_demo.sh                          # starts the demo IOC and opens the screen
 ```
 
-Click a supply to select it, then hold a key. Hold X and `,` together to jog both groups at once. Close the window to stop the demo.
+Click a supply to select it, then hold a key. The single jog button of each group shows `>` while stepping up and `<` while stepping down. Hold X and `,` together to jog both groups at once. Close the window to stop the demo.
 
 ## Use it on your display
 

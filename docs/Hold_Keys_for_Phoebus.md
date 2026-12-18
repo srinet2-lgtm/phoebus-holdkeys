@@ -118,7 +118,7 @@ The demo is a small magnet-style panel: two groups of three simulated supplies (
 1. Build the jar once: `./build.sh /path/to/phoebus/lib`.
 2. Start the IOC and the screen: `PHOEBUS=/path/to/phoebus ./run_demo.sh`. It needs `softIoc` on the PATH, or set `SOFTIOC=/path/to/softIoc`. It uses its own Channel Access port, 5196; set `DEMO_PORT` to change it.
 3. Click a supply to select it. Click it again to clear it. Each group has at most one selected supply.
-4. Hold a key. The selected supply steps 5 times a second until you let go, and the key lights green. Choose the step size with F, M or C (0.001, 0.01 or 0.1 A).
+4. Hold a key. The selected supply steps 5 times a second until you let go. The jog button of the group turns green and shows `>` (up) or `<` (down); it shows `<>` when idle. Choose the step size with F, M or C (0.001, 0.01 or 0.1 A).
 5. Hold X and `,` together: both groups step at the same time.
 
 Close the Phoebus window to stop the demo and its IOC.
