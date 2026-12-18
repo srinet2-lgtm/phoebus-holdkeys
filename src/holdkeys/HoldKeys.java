@@ -19,7 +19,6 @@ import javafx.beans.value.ChangeListener;
 import javafx.event.EventHandler;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.util.Duration;
@@ -48,7 +47,7 @@ import javafx.util.Duration;
  *     stops by itself if the release never arrives: window closed, Phoebus
  *     stopped, network lost.</li>
  * <li>When the window loses focus every held key is released.</li>
- * <li>Keys are ignored while a text field has the focus, and when Ctrl, Alt or
+ * <li>Keys are ignored while the operator types in a text field, editable list or spinner, and when Ctrl, Alt or
  *     Cmd is down, so typing and shortcuts still work.</li>
  * </ul>
  * The handler is installed once per window and key set, on the JavaFX thread,
@@ -149,7 +148,7 @@ public final class HoldKeys implements EventHandler<KeyEvent> {
         if (!keys.isBound(code))
             return;
         if (event.getEventType() == KeyEvent.KEY_PRESSED) {
-            if (scene.getFocusOwner() instanceof TextInputControl
+            if (TextFocus.isTyping(scene.getFocusOwner())
                 || event.isControlDown() || event.isAltDown() || event.isMetaDown() || event.isShortcutDown())
                 return;
             write(keys.press(code), settings.on);       // null for the OS auto-repeat

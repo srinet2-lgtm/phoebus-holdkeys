@@ -9,7 +9,7 @@ Phoebus display widgets react to the mouse, and display scripts cannot see the k
 - Any key, or several keys, can drive any PV. Several keys can be held at once, each driving its own PV.
 - You choose what is written on press and on release: numbers or text, for example 1 and 0, or `"Jog"` and `"Stop"`.
 - While a key is held, the "on" value is written again at a fixed interval. With a timeout on the IOC side (§5), the action stops by itself if Phoebus, the window or the network goes away while a key is down.
-- Focus loss releases every key. Typing in a text field and shortcuts with Ctrl, Alt or Cmd never trigger anything.
+- Focus loss releases every key. Typing in a text field, an editable drop-down list or a spinner, and shortcuts with Ctrl, Alt or Cmd never trigger anything.
 - It is configured with display macros only.
 
 ## 2. Quick start
@@ -135,7 +135,7 @@ Test results with Phoebus 4.7.4 on macOS. A test program sent the key events to 
 | A2 clicked, X held | Only A2 moved |
 | A2 clicked again (none selected), X held | Nothing moved |
 | Coarse step, X held 1 s | A1 went up 0.5 A |
-| X pressed in a value box; Ctrl+X | Nothing moved |
+| X pressed in a value box or in the zoom box of the toolbar; Ctrl+X | Nothing moved |
 | Phoebus stopped while X was held | The IOC returned JogInc to Idle by itself and A1 stopped |
 
 ## 8. How it works
@@ -148,4 +148,3 @@ Test results with Phoebus 4.7.4 on macOS. A test program sent the key events to 
 - A key is only noticed if Phoebus gets it. The operating system or a desktop shortcut may take some keys first, for example F11 or Cmd+Tab. Prefer plain letters, arrows and punctuation.
 - Phoebus runs display scripts in Jython (Python 2 syntax). `hold_keys.py` only calls Java, so the Jython version does not matter.
 - The "on" value is written again every `HOLD_MS` for as long as the key is held. At 200 ms this is 5 writes a second per held key, which is no load for Channel Access.
-- Keys are ignored in text fields, but not in an editable drop-down list, such as the zoom box in the Phoebus toolbar. Click the display again after using one.

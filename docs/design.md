@@ -8,7 +8,8 @@ How the Java package `holdkeys` works inside: classes, data flow, object flow an
 
 - **KeyMap** and **Settings** only parse text.
 - **HeldKeys** only keeps the set of held keys. It is generic (`K` for the key, `P` for the PV), so it can be tested with strings in place of `KeyCode` and `RuntimePV`.
-- **HoldKeys** is the only class that knows about JavaFX, Phoebus and PV writes.
+- **TextFocus** tells whether the operator is typing: focus in a text field, or in an editable drop-down list, date picker or spinner.
+- **HoldKeys** is the only class that knows about Phoebus, key events and PV writes.
 
 Because of this split, the parts that are easy to get wrong (key parsing, two keys on one PV, auto-repeat) are tested without a screen.
 
@@ -58,7 +59,7 @@ This UML activity diagram shows the objects (green notes) that pass between the 
 |---|---|
 | The key-release event is lost, Phoebus stops, or the network drops | No more "on" writes arrive, so a record with a timeout returns to 0 by itself. Without a timeout in the IOC, the PV stays on. |
 | The window loses focus while a key is held | "off" is written to every active PV. |
-| The operator types in a text field, or uses a Ctrl, Alt or Cmd shortcut | Key presses are ignored. |
+| The operator types in a text field, editable list or spinner, or uses a Ctrl, Alt or Cmd shortcut | Key presses are ignored. |
 | `holdkeys.jar` is missing | `hold_keys.py` logs a warning. The screen works, but the keys do nothing. |
 
 ## 5. Function reference
@@ -92,14 +93,20 @@ This UML activity diagram shows the objects (green notes) that pass between the 
 | `active()` | `Set<P>` | Each PV that a held key keeps active, once, in press order. |
 | `releaseAll()` | `Collection<P>` | Returns the active PVs and clears `held`. |
 
-### 5.4 HoldKeys
+### 5.4 TextFocus
+
+| Function | What it does |
+|---|---|
+| `isTyping(focusOwner)` | True if the focus is in a text field, or in an editable drop-down list, date picker or spinner. |
+
+### 5.5 HoldKeys
 
 | Function | Thread | What it does |
 |---|---|---|
 | `install(widget, pvs)` | Script | Reads the `HOLD_*` macros into a `Settings` and calls the next function. |
 | `install(widget, pvs, settings)` | Script | Returns at once if this display already has this key set (flag `holdkeys_installed_<id>` in the display model). Builds the bindings with `KeyMap.parse` and `KeyCode.valueOf`, logs bad entries, and does nothing if no key is bound. Then, on the JavaFX thread, it finds the `Scene`. If the scene doesn't exist yet, it clears the flag so a later run can try again. It replaces an old handler left by a closed display, creates the new one, and adds the key filter and focus listener. |
 | constructor | JavaFX | Stores the settings, scene and parent, creates `HeldKeys`, starts a `Timeline` that calls `refresh()` every `refreshMs` (none if 0), and creates the focus listener that calls `releaseAll()` when focus is lost. |
-| `handle(event)` | JavaFX | If the display has closed, it calls `close()`. It ignores keys that aren't bound. A press is ignored while a text field has focus or Ctrl, Alt or Cmd is down; otherwise it writes the result of `press` as "on" and consumes the event. A release writes the result of `release` as "off" and consumes the event. |
+| `handle(event)` | JavaFX | If the display has closed, it calls `close()`. It ignores keys that aren't bound. A press is ignored while the operator is typing (`TextFocus`) or Ctrl, Alt or Cmd is down; otherwise it writes the result of `press` as "on" and consumes the event. A release writes the result of `release` as "off" and consumes the event. |
 | `refresh()` | JavaFX (timer) | Calls `close()` if the display has closed. Otherwise it writes "on" to every PV in `keys.active()`. This feeds the IOC's timeout. |
 | `releaseAll()` | JavaFX | Writes "off" to every PV returned by `keys.releaseAll()`. |
 | `closed()` | JavaFX | True when the display's parent is no longer in this scene, which means the display was closed or replaced in the window. |

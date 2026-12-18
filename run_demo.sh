@@ -11,6 +11,8 @@ cd "$(dirname "$0")" || exit 1
 PORT=${DEMO_PORT:-5196}
 [ -f holdkeys.jar ] || ./build.sh "$PHOEBUS/lib" || exit 1
 T=$(mktemp -d "${TMPDIR:-/tmp}/holdkeys_demo.XXXXXX") || exit 1
+# A fresh home folder: no saved Phoebus window layout is reopened, and yours is not changed.
+JAVA_OPTS="${JAVA_OPTS:-} -Duser.home=$T"; export JAVA_OPTS
 cat > "$T/demo.ini" <<INI
 org.phoebus.pv/default=ca
 org.phoebus.pv.ca/addr_list=127.0.0.1:$PORT
