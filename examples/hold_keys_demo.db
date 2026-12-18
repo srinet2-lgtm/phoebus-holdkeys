@@ -1,0 +1,37 @@
+# Demo IOC for examples/hold_keys_demo.bob:   softIoc -m P=HKDEMO: -d hold_keys_demo.db
+#
+# The pattern any IOC can use with the hold-key support:
+#  - a bo the display writes 1 while the key is held (re-written every HOLD_MS)
+#    and 0 on release;
+#  - HIGH a little longer than HOLD_MS: the record returns to 0 by itself if the
+#    writes stop (window closed, Phoebus stopped, network lost), so the action
+#    never runs on with nobody holding the key.
+record(bo, "$(P)Up") {
+    field(DESC, "Hold: count up")
+    field(ZNAM, "Idle")
+    field(ONAM, "Held")
+    field(HIGH, "0.6")
+    field(PINI, "YES")
+}
+record(bo, "$(P)Down") {
+    field(DESC, "Hold: count down")
+    field(ZNAM, "Idle")
+    field(ONAM, "Held")
+    field(HIGH, "0.6")
+    field(PINI, "YES")
+}
+record(bo, "$(P)Fire") {
+    field(DESC, "Hold: lamp on")
+    field(ZNAM, "Off")
+    field(ONAM, "On")
+    field(HIGH, "0.6")
+    field(PINI, "YES")
+}
+# Counts up or down 10 times a second while a key is held.
+record(calc, "$(P)Count") {
+    field(SCAN, ".1 second")
+    field(INPA, "$(P)Count")
+    field(INPB, "$(P)Up")
+    field(INPC, "$(P)Down")
+    field(CALC, "A+B-C")
+}

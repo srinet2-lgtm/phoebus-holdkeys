@@ -1,0 +1,25 @@
+digraph classes {
+  rankdir=LR; dpi=160; fontname="Helvetica"; node[fontname="Helvetica",fontsize=10, shape=plaintext]; edge[fontname="Helvetica",fontsize=9];
+  label="Classes: package holdkeys"; labelloc=t; fontsize=14;
+  subgraph cluster_hk { label="holdkeys"; style=dashed; color="#888888";
+  hpy [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#e8eef7"><tr><td><b>hold_keys.py</b> (Jython loader)</td></tr><tr><td align="left">HoldKeys.install(widget, pvs)</td></tr></table>>];
+  hk [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#fff2cc"><tr><td><b>HoldKeys</b><br/>implements EventHandler&lt;KeyEvent&gt;</td></tr>
+     <tr><td align="left">- settings : Settings<br align="left"/>- scene : Scene<br align="left"/>- parent : Parent<br align="left"/>- keys : HeldKeys&lt;KeyCode,RuntimePV&gt;<br align="left"/>- timer : Timeline<br align="left"/>- focusListener : ChangeListener&lt;Boolean&gt;<br align="left"/></td></tr>
+     <tr><td align="left">+ static install(Widget, RuntimePV[])<br align="left"/>+ static install(Widget, RuntimePV[], Settings)<br align="left"/>+ handle(KeyEvent)<br align="left"/>- refresh()<br align="left"/>- releaseAll()<br align="left"/>- closed() : boolean<br align="left"/>- close()<br align="left"/>- static write(RuntimePV, Object)<br align="left"/></td></tr></table>>];
+  st [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e2f0d9"><tr><td><b>Settings</b></td></tr>
+     <tr><td align="left">+ keys : String<br align="left"/>+ on, off : Object<br align="left"/>+ refreshMs : int<br align="left"/>+ id : String<br align="left"/></td></tr>
+     <tr><td align="left">+ static fromMacros(keys, on, off, ms, id)<br align="left"/>~ static value(String, Object) : Object<br align="left"/>~ static number(String, int) : int<br align="left"/></td></tr></table>>];
+  km [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e2f0d9"><tr><td><b>KeyMap</b> (static only)</td></tr>
+     <tr><td align="left">+ static parse(String, List&lt;String&gt;, List&lt;String&gt;) : List&lt;Binding&gt;<br align="left"/>~ static pvIndex(String, List&lt;String&gt;) : int<br align="left"/>~ static bare(String) : String<br align="left"/></td></tr></table>>];
+  bd [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e2f0d9"><tr><td><b>KeyMap.Binding</b></td></tr>
+     <tr><td align="left">+ key : String<br align="left"/>+ pvIndex : int<br align="left"/></td></tr></table>>];
+  hd [label=<<table border="1" cellborder="1" cellspacing="0" bgcolor="#e2f0d9"><tr><td><b>HeldKeys&lt;K,P&gt;</b></td></tr>
+     <tr><td align="left">- bindings : Map&lt;K,P&gt;<br align="left"/>- held : Map&lt;K,P&gt;<br align="left"/></td></tr>
+     <tr><td align="left">+ isBound(K) : boolean<br align="left"/>+ press(K) : P<br align="left"/>+ release(K) : P<br align="left"/>+ active() : Set&lt;P&gt;<br align="left"/>+ releaseAll() : Collection&lt;P&gt;<br align="left"/></td></tr></table>>];
+  }
+  hpy -> hk [label="calls", style=dashed];
+  hk -> km [label="uses", style=dashed];
+  km -> bd [label="creates", style=dashed];
+  hk -> st [label="has 1", arrowtail=odiamond, dir=both, arrowhead=none];
+  hk -> hd [label="owns 1", arrowtail=diamond, dir=both, arrowhead=none];
+}

@@ -1,0 +1,55 @@
+digraph objflow {
+  rankdir=TB; dpi=160; compound=true; fontname="Helvetica"; node[fontname="Helvetica",fontsize=10]; edge[fontname="Helvetica",fontsize=8.5];
+  label="Object flow: from the display opening to the IOC"; labelloc=t; fontsize=14; newrank=true;
+  node[shape=box, style="rounded,filled", fillcolor="#fff2cc"];   // actions
+  start [shape=circle, label="", width=0.2, style=filled, fillcolor=black];
+  subgraph cluster_start { label="A. Start-up (script thread, then JavaFX thread)"; style=dashed; color="#888888";
+    a1 [label="hold_keys.py runs\nHoldKeys.install(widget, pvs)"];
+    a2 [label="read HOLD_* macros\nSettings.fromMacros(...)"];
+    a3 [label="KeyMap.parse(keys, pvNames, bad)"];
+    a4 [label="KeyCode.valueOf(b.key)\nmap to pvs[b.pvIndex]"];
+    a5 [label="Platform.runLater:\nfind Scene, new HoldKeys(...)\naddEventFilter, focus listener"];
+    o1 [shape=note, fillcolor="#e2f0d9", label="Widget, RuntimePV[]"];
+    o2 [shape=note, fillcolor="#e2f0d9", label="Settings\n(\"UP=1; DOWN=2\", on 1, off 0, 200 ms)"];
+    o3 [shape=note, fillcolor="#e2f0d9", label="List<KeyMap.Binding>\n(key, pvIndex)"];
+    o4 [shape=note, fillcolor="#e2f0d9", label="Map<KeyCode,RuntimePV>\nbindings"];
+    o5 [shape=note, fillcolor="#e2f0d9", label="HoldKeys\n(HeldKeys, Timeline)"];
+  }
+  start -> a1; a1 -> o1 -> a2 -> o2 -> a3 -> o3 -> a4 -> o4 -> a5 -> o5;
+  subgraph cluster_run { label="B. Key held (JavaFX thread)"; style=dashed; color="#888888";
+    b1 [label="handle(KeyEvent)"];
+    dec [shape=diamond, fillcolor="#fde9d9", label="bound key, no text field,\nno Ctrl/Alt/Cmd?", style=filled];
+    b2 [label="HeldKeys.press(code)"];
+    b3 [label="write(pv, on)"];
+    b4 [label="Timeline tick: refresh()\nfor pv in HeldKeys.active()"];
+    b5 [label="write(pv, on)"];
+    ev [shape=note, fillcolor="#e2f0d9", label="KeyEvent\nKEY_PRESSED"];
+    p1 [shape=note, fillcolor="#e2f0d9", label="RuntimePV\n(null on auto-repeat)"];
+    p2 [shape=note, fillcolor="#e2f0d9", label="Set<RuntimePV>"];
+  }
+  o5 -> b1 [style=dotted, label="filter installed"];
+  ev -> b1 -> dec; dec -> b2 [label="yes"]; b2 -> p1 -> b3;
+  o5 -> b4 [style=dotted, label="every HOLD_MS"]; b4 -> p2 -> b5;
+  ign [shape=box, style="rounded", label="ignore (event passes on)"]; dec -> ign [label="no"];
+  subgraph cluster_end { label="C. Key released, focus lost or display closed"; style=dashed; color="#888888";
+    re [shape=note, fillcolor="#e2f0d9", label="KeyEvent\nKEY_RELEASED"];
+    c0 [label="handle(KeyEvent)\n(always handled)"];
+    fl [shape=note, fillcolor="#e2f0d9", label="window focused = false"];
+    cl [shape=note, fillcolor="#e2f0d9", label="display closed or replaced\n(parent.getScene() != scene)"];
+    c1 [label="HeldKeys.release(code)"];
+    c2 [label="HeldKeys.releaseAll()"];
+    c3 [label="write(pv, off)"];
+    c4 [label="close(): stop Timeline,\nremove filter and listener"];
+    rv [shape=note, fillcolor="#e2f0d9", label="RuntimePV\n(null if another held key\nstill drives it)"];
+    rs [shape=note, fillcolor="#e2f0d9", label="Collection<RuntimePV>"];
+  }
+  re -> c0 -> c1; fl -> c2 [label="focus listener"]; cl -> c4 [label="next event or tick"]; c4 -> c2 [label="first"];
+  c1 -> rv -> c3; c2 -> rs -> c3;
+  subgraph cluster_ioc { label="D. IOC (demo: hold_keys_demo.db)"; style=dashed; color="#888888";
+    i1 [shape=note, fillcolor="#dae3f3", label="$(P)Up / $(P)Down\n(bo, HIGH 0.6 s timeout)"];
+    i2 [label="$(P)Count calc\nscan 0.1 s: A+B-C"];
+    i3 [shape=note, fillcolor="#dae3f3", label="Count\ngoes up or down while held"];
+  }
+  b3 -> i1; b5 -> i1; c3 -> i1;
+  i1 -> i2 -> i3;
+}

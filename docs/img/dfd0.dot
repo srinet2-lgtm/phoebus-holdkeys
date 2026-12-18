@@ -1,0 +1,12 @@
+digraph dfd0 {
+  rankdir=LR; dpi=160; fontname="Helvetica"; node[fontname="Helvetica",fontsize=11]; edge[fontname="Helvetica",fontsize=9];
+  label="Level 0 (context): hold keys"; labelloc=t; fontsize=14;
+  op  [shape=box, style="filled", fillcolor="#e8eef7", label="Operator\n(keyboard)"];
+  mac [shape=box, style="filled", fillcolor="#e8eef7", label="Display\n(.bob file)"];
+  jog [shape=circle, style="filled", fillcolor="#fff2cc", width=1.6, fixedsize=true, label="0\nHold keys\n(holdkeys.jar)"];
+  ioc [shape=box, style="filled", fillcolor="#e8eef7", label="IOC"];
+  op  -> jog [label="key press / release\nwindow focus"];
+  mac -> jog [label="HOLD_* macros\nscript PVs"];
+  jog -> ioc [label="PV = HOLD_ON (held, every HOLD_MS)\nPV = HOLD_OFF (released)"];
+  ioc -> op  [label="values on the screen", style=dashed];
+}

@@ -1,0 +1,38 @@
+digraph dfd1 {
+  rankdir=LR; dpi=160; fontname="Helvetica"; node[fontname="Helvetica",fontsize=10]; edge[fontname="Helvetica",fontsize=8.5];
+  label="Level 1: inside hold keys (process 0)"; labelloc=t; fontsize=14; nodesep=0.45; ranksep=0.7;
+  node[shape=circle, style=filled, fillcolor="#fff2cc", width=1.35, fixedsize=true];
+  p1 [label="1\nLoad key map\nKeyMap.parse\ninstall()"];
+  p2 [label="2\nFilter key\nevents\nhandle()"];
+  p3 [label="3\nTrack held\nkeys\npress/release"];
+  p4 [label="4\nRefresh held\nPVs\nrefresh()"];
+  p5 [label="5\nRelease all\nfocus lost /\nclose()"];
+  p6 [label="6\nWrite PV\nwrite()"];
+  node[shape=plaintext, style="", fixedsize=false, width=0];
+  d1 [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#e2f0d9"><tr><td sides="TBR"><b>D1</b></td><td sides="TB">key bindings<br/>Map&lt;KeyCode,RuntimePV&gt;</td></tr></table>>];
+  d2 [label=<<table border="0" cellborder="1" cellspacing="0" bgcolor="#e2f0d9"><tr><td sides="TBR"><b>D2</b></td><td sides="TB">held keys<br/>HeldKeys.held</td></tr></table>>];
+  node[shape=box, style=filled, fillcolor="#e8eef7"];
+  mac [label="Display macros\nHOLD_KEYS, HOLD_ON/OFF, HOLD_MS"];
+  pvs [label="Script PVs\n(hold_keys.py)\ntrigger, PV 1, PV 2, ..."];
+  op  [label="Operator\nkeyboard + window"];
+  ioc [label="IOC"];
+  log [label="Phoebus log"];
+  mac -> p1 [label="spec text, ms"];
+  pvs -> p1 [label="RuntimePV[]"];
+  p1 -> d1 [label="bindings"];
+  p1 -> log [label="bad entries", style=dashed];
+  op -> p2 [label="KeyEvent\n(pressed / released)"];
+  d1 -> p2 [label="bound key?"];
+  p2 -> p3 [label="key code\n(press: no text field,\nno Ctrl/Alt/Cmd)"];
+  d1 -> p3 [label="key -> PV"];
+  p3 -> d2 [label="add / remove"];
+  p3 -> p6 [label="PV, on at first press\nPV, off at last release"];
+  d2 -> p4 [label="active PVs"];
+  p4 -> p6 [label="PV, on\nevery HOLD_MS"];
+  op -> p5 [label="focus lost /\ndisplay closed"];
+  d2 -> p5 [label="active PVs"];
+  p5 -> d2 [label="clear"];
+  p5 -> p6 [label="PV, off"];
+  p6 -> ioc [label="Channel Access put"];
+  p6 -> log [label="write failure", style=dashed];
+}
