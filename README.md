@@ -49,3 +49,7 @@ This is an operator convenience, not a safety system. Keep limits and interlocks
 | `scripts/hold_keys.py` | Display script that installs the keys |
 | `examples/` | Demo screen and soft IOC database |
 | `docs/` | Guide, design and diagrams |
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
