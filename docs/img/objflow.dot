@@ -46,9 +46,9 @@ digraph objflow {
   re -> c0 -> c1; fl -> c2 [label="focus listener"]; cl -> c4 [label="next event or tick"]; c4 -> c2 [label="first"];
   c1 -> rv -> c3; c2 -> rs -> c3;
   subgraph cluster_ioc { label="D. IOC (demo: hold_keys_demo.db)"; style=dashed; color="#888888";
-    i1 [shape=note, fillcolor="#dae3f3", label="$(P)Up / $(P)Down\n(bo, HIGH 0.6 s timeout)"];
-    i2 [label="$(P)Count calc\nscan 0.1 s: A+B-C"];
-    i3 [shape=note, fillcolor="#dae3f3", label="Count\ngoes up or down while held"];
+    i1 [shape=note, fillcolor="#dae3f3", label="JogInc / JogDec\n(bo, HIGH 0.6 s timeout)"];
+    i2 [label="JogDir, then Jog\n(scan 0.2 s: add or subtract one step)"];
+    i3 [shape=note, fillcolor="#dae3f3", label="CurrSet of the selected supply"];
   }
   b3 -> i1; b5 -> i1; c3 -> i1;
   i1 -> i2 -> i3;

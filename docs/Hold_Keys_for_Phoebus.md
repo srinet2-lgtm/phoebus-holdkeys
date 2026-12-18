@@ -106,23 +106,37 @@ The same key set may be on many displays at once. Each window gets its own handl
 
 ## 7. Demo you can run
 
-The demo is `examples/hold_keys_demo.bob` with the soft IOC `examples/hold_keys_demo.db`. Hold UP or DOWN to count up or down, and hold SPACE or F to light a lamp. You can hold UP and SPACE together. Typing in the box on the screen changes nothing.
+![Demo screen](img/demo.png)
 
-1. Start the demo IOC: `softIoc -m P=HKDEMO: -d examples/hold_keys_demo.db`.
-2. Build the jar and open the demo screen: `PHOEBUS=/path/to/phoebus ./run_phoebus.sh`. If Phoebus doesn't find the PVs, add `-settings my.ini` with `org.phoebus.pv.ca/addr_list` set, and `-resource file:/full/path/examples/hold_keys_demo.bob`.
-3. Click on the screen once, then hold the keys.
+The demo is a small magnet-style panel: two groups of three simulated supplies (`examples/hold_keys_demo.bob` with the soft IOC `examples/hold_keys_demo.db`).
 
-Test results with Phoebus 4.7.4 in a Linux container:
+| Group | Step down | Step up |
+|---|---|---|
+| 1 | Z | X |
+| 2 | `,` or `<` | `.` or `>` |
+
+1. Build the jar once: `./build.sh /path/to/phoebus/lib`.
+2. Start the IOC and the screen: `PHOEBUS=/path/to/phoebus ./run_demo.sh`. It needs `softIoc` on the PATH, or set `SOFTIOC=/path/to/softIoc`. It uses its own Channel Access port, 5196; set `DEMO_PORT` to change it.
+3. Click a supply to select it. Click it again to clear it. Each group has at most one selected supply.
+4. Hold a key. The selected supply steps 5 times a second until you let go, and the key lights green. Choose the step size with F, M or C (0.001, 0.01 or 0.1 A).
+5. Hold X and `,` together: both groups step at the same time.
+
+Close the Phoebus window to stop the demo and its IOC.
+
+Test results with Phoebus 4.7.4 on macOS. A test program sent the key events to the screen:
 
 | Check | Result |
 |---|---|
-| UP and SPACE held together for 2 s | Count went from 0 to 21 and the lamp was on |
-| SPACE released, UP still held | Lamp off, UP still held |
-| All released | Count stopped at 25 and stayed there |
-| DOWN held 1 s | Count went down by 10 |
-| UP held while the text box has focus | Count did not change; typing `f` did not light the lamp |
-| Ctrl and UP | Count did not change |
-| Phoebus stopped while UP was held | The IOC returned Up to Idle by itself within 0.6 s, and the count stopped |
+| X held 1 s, medium step | A1 stepped up, 0.01 A at a time |
+| X and `,` held together | A1 went up and B1 went down at the same time |
+| X released, `,` still held | A1 stopped, B1 kept going |
+| All released | Nothing moved any more |
+| Z held, then `>` held | A1 went down, then B1 went up |
+| A2 clicked, X held | Only A2 moved |
+| A2 clicked again (none selected), X held | Nothing moved |
+| Coarse step, X held 1 s | A1 went up 0.5 A |
+| X pressed in a value box; Ctrl+X | Nothing moved |
+| Phoebus stopped while X was held | The IOC returned JogInc to Idle by itself and A1 stopped |
 
 ## 8. How it works
 
@@ -134,3 +148,4 @@ Test results with Phoebus 4.7.4 in a Linux container:
 - A key is only noticed if Phoebus gets it. The operating system or a desktop shortcut may take some keys first, for example F11 or Cmd+Tab. Prefer plain letters, arrows and punctuation.
 - Phoebus runs display scripts in Jython (Python 2 syntax). `hold_keys.py` only calls Java, so the Jython version does not matter.
 - The "on" value is written again every `HOLD_MS` for as long as the key is held. At 200 ms this is 5 writes a second per held key, which is no load for Channel Access.
+- Keys are ignored in text fields, but not in an editable drop-down list, such as the zoom box in the Phoebus toolbar. Click the display again after using one.

@@ -1,37 +1,252 @@
 # Demo IOC for examples/hold_keys_demo.bob:   softIoc -m P=HKDEMO: -d hold_keys_demo.db
 #
-# The pattern any IOC can use with the hold-key support:
-#  - a bo the display writes 1 while the key is held (re-written every HOLD_MS)
-#    and 0 on release;
-#  - HIGH a little longer than HOLD_MS: the record returns to 0 by itself if the
-#    writes stop (window closed, Phoebus stopped, network lost), so the action
-#    never runs on with nobody holding the key.
-record(bo, "$(P)Up") {
-    field(DESC, "Hold: count up")
+# Two groups of three simulated supplies. Click a supply to select it, then hold
+# a key to step it:   group 1: Z down, X up    group 2: , (or <) down, . (or >) up
+#
+# The part to copy into a real IOC is JogDec / JogInc: the display writes 1 while
+# the key is held (again every HOLD_MS) and 0 on release. HIGH, a little longer
+# than HOLD_MS, returns the record to 0 by itself if the writes stop (window
+# closed, Phoebus stopped, network lost), so stepping never runs on with nobody
+# holding the key. The step size and the step rate belong to the IOC too.
+
+# ---------------------------------------------------------------- group 1
+record(bo, "$(P)G1:JogDec") {
+    field(DESC, "Hold: step down")
     field(ZNAM, "Idle")
-    field(ONAM, "Held")
+    field(ONAM, "Jog down")
     field(HIGH, "0.6")
     field(PINI, "YES")
 }
-record(bo, "$(P)Down") {
-    field(DESC, "Hold: count down")
+record(bo, "$(P)G1:JogInc") {
+    field(DESC, "Hold: step up")
     field(ZNAM, "Idle")
-    field(ONAM, "Held")
+    field(ONAM, "Jog up")
     field(HIGH, "0.6")
     field(PINI, "YES")
 }
-record(bo, "$(P)Fire") {
-    field(DESC, "Hold: lamp on")
-    field(ZNAM, "Off")
-    field(ONAM, "On")
+# 0 = idle (or both keys), 1 = up, 2 = down
+record(calc, "$(P)G1:JogDir") {
+    field(INPA, "$(P)G1:JogInc CP")
+    field(INPB, "$(P)G1:JogDec CP")
+    field(CALC, "A&&!B?1:(B&&!A?2:0)")
+}
+# Step size: fine, medium or coarse
+record(mbbo, "$(P)G1:StepSel") {
+    field(DESC, "Step: F=fine M=medium C=coarse")
+    field(ZRST, "F")
+    field(ZRVL, "0")
+    field(ONST, "M")
+    field(ONVL, "1")
+    field(TWST, "C")
+    field(TWVL, "2")
+    field(VAL,  "1")
+    field(PINI, "YES")
+    field(FLNK, "$(P)G1:Step")
+}
+record(calc, "$(P)G1:Step") {
+    field(INPA, "$(P)G1:StepSel NPP")
+    field(INPB, "0.001")
+    field(INPC, "0.01")
+    field(INPD, "0.1")
+    field(CALC, "A=0?B:(A=1?C:D)")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+# Selected supply, 0 = none. A click selects; a click on the selected one clears.
+record(longout, "$(P)G1:Sel") {
+    field(VAL,  "1")
+    field(PINI, "YES")
+}
+record(longout, "$(P)G1:Click") {
+    field(FLNK, "$(P)G1:SelDo")
+}
+record(calcout, "$(P)G1:SelDo") {
+    field(INPA, "$(P)G1:Click NPP")
+    field(INPB, "$(P)G1:Sel NPP")
+    field(CALC, "A=B?0:A")
+    field(OUT,  "$(P)G1:Sel PP")
+}
+record(ao, "$(P)G1:PS1:CurrSet") {
+    field(DESC, "Simulated supply 1.1")
+    field(VAL,  "10")
+    field(PINI, "YES")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(calcout, "$(P)G1:PS1:Jog") {
+    field(SCAN, ".2 second")
+    field(INPA, "$(P)G1:JogDir NPP")
+    field(INPB, "$(P)G1:Sel NPP")
+    field(INPC, "$(P)G1:Step NPP")
+    field(INPD, "$(P)G1:PS1:CurrSet NPP")
+    field(CALC, "A!=0&&B=1")
+    field(OOPT, "When Non-zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "D+(A=1?C:-C)")
+    field(OUT,  "$(P)G1:PS1:CurrSet PP")
+}
+record(ao, "$(P)G1:PS2:CurrSet") {
+    field(DESC, "Simulated supply 1.2")
+    field(VAL,  "20")
+    field(PINI, "YES")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(calcout, "$(P)G1:PS2:Jog") {
+    field(SCAN, ".2 second")
+    field(INPA, "$(P)G1:JogDir NPP")
+    field(INPB, "$(P)G1:Sel NPP")
+    field(INPC, "$(P)G1:Step NPP")
+    field(INPD, "$(P)G1:PS2:CurrSet NPP")
+    field(CALC, "A!=0&&B=2")
+    field(OOPT, "When Non-zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "D+(A=1?C:-C)")
+    field(OUT,  "$(P)G1:PS2:CurrSet PP")
+}
+record(ao, "$(P)G1:PS3:CurrSet") {
+    field(DESC, "Simulated supply 1.3")
+    field(VAL,  "30")
+    field(PINI, "YES")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(calcout, "$(P)G1:PS3:Jog") {
+    field(SCAN, ".2 second")
+    field(INPA, "$(P)G1:JogDir NPP")
+    field(INPB, "$(P)G1:Sel NPP")
+    field(INPC, "$(P)G1:Step NPP")
+    field(INPD, "$(P)G1:PS3:CurrSet NPP")
+    field(CALC, "A!=0&&B=3")
+    field(OOPT, "When Non-zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "D+(A=1?C:-C)")
+    field(OUT,  "$(P)G1:PS3:CurrSet PP")
+}
+
+# ---------------------------------------------------------------- group 2
+record(bo, "$(P)G2:JogDec") {
+    field(DESC, "Hold: step down")
+    field(ZNAM, "Idle")
+    field(ONAM, "Jog down")
     field(HIGH, "0.6")
     field(PINI, "YES")
 }
-# Counts up or down 10 times a second while a key is held.
-record(calc, "$(P)Count") {
-    field(SCAN, ".1 second")
-    field(INPA, "$(P)Count")
-    field(INPB, "$(P)Up")
-    field(INPC, "$(P)Down")
-    field(CALC, "A+B-C")
+record(bo, "$(P)G2:JogInc") {
+    field(DESC, "Hold: step up")
+    field(ZNAM, "Idle")
+    field(ONAM, "Jog up")
+    field(HIGH, "0.6")
+    field(PINI, "YES")
+}
+# 0 = idle (or both keys), 1 = up, 2 = down
+record(calc, "$(P)G2:JogDir") {
+    field(INPA, "$(P)G2:JogInc CP")
+    field(INPB, "$(P)G2:JogDec CP")
+    field(CALC, "A&&!B?1:(B&&!A?2:0)")
+}
+# Step size: fine, medium or coarse
+record(mbbo, "$(P)G2:StepSel") {
+    field(DESC, "Step: F=fine M=medium C=coarse")
+    field(ZRST, "F")
+    field(ZRVL, "0")
+    field(ONST, "M")
+    field(ONVL, "1")
+    field(TWST, "C")
+    field(TWVL, "2")
+    field(VAL,  "1")
+    field(PINI, "YES")
+    field(FLNK, "$(P)G2:Step")
+}
+record(calc, "$(P)G2:Step") {
+    field(INPA, "$(P)G2:StepSel NPP")
+    field(INPB, "0.001")
+    field(INPC, "0.01")
+    field(INPD, "0.1")
+    field(CALC, "A=0?B:(A=1?C:D)")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+# Selected supply, 0 = none. A click selects; a click on the selected one clears.
+record(longout, "$(P)G2:Sel") {
+    field(VAL,  "1")
+    field(PINI, "YES")
+}
+record(longout, "$(P)G2:Click") {
+    field(FLNK, "$(P)G2:SelDo")
+}
+record(calcout, "$(P)G2:SelDo") {
+    field(INPA, "$(P)G2:Click NPP")
+    field(INPB, "$(P)G2:Sel NPP")
+    field(CALC, "A=B?0:A")
+    field(OUT,  "$(P)G2:Sel PP")
+}
+record(ao, "$(P)G2:PS1:CurrSet") {
+    field(DESC, "Simulated supply 2.1")
+    field(VAL,  "15")
+    field(PINI, "YES")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(calcout, "$(P)G2:PS1:Jog") {
+    field(SCAN, ".2 second")
+    field(INPA, "$(P)G2:JogDir NPP")
+    field(INPB, "$(P)G2:Sel NPP")
+    field(INPC, "$(P)G2:Step NPP")
+    field(INPD, "$(P)G2:PS1:CurrSet NPP")
+    field(CALC, "A!=0&&B=1")
+    field(OOPT, "When Non-zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "D+(A=1?C:-C)")
+    field(OUT,  "$(P)G2:PS1:CurrSet PP")
+}
+record(ao, "$(P)G2:PS2:CurrSet") {
+    field(DESC, "Simulated supply 2.2")
+    field(VAL,  "25")
+    field(PINI, "YES")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(calcout, "$(P)G2:PS2:Jog") {
+    field(SCAN, ".2 second")
+    field(INPA, "$(P)G2:JogDir NPP")
+    field(INPB, "$(P)G2:Sel NPP")
+    field(INPC, "$(P)G2:Step NPP")
+    field(INPD, "$(P)G2:PS2:CurrSet NPP")
+    field(CALC, "A!=0&&B=2")
+    field(OOPT, "When Non-zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "D+(A=1?C:-C)")
+    field(OUT,  "$(P)G2:PS2:CurrSet PP")
+}
+record(ao, "$(P)G2:PS3:CurrSet") {
+    field(DESC, "Simulated supply 2.3")
+    field(VAL,  "35")
+    field(PINI, "YES")
+    field(DRVL, "0")
+    field(DRVH, "100")
+    field(EGU,  "A")
+    field(PREC, "3")
+}
+record(calcout, "$(P)G2:PS3:Jog") {
+    field(SCAN, ".2 second")
+    field(INPA, "$(P)G2:JogDir NPP")
+    field(INPB, "$(P)G2:Sel NPP")
+    field(INPC, "$(P)G2:Step NPP")
+    field(INPD, "$(P)G2:PS3:CurrSet NPP")
+    field(CALC, "A!=0&&B=3")
+    field(OOPT, "When Non-zero")
+    field(DOPT, "Use OCAL")
+    field(OCAL, "D+(A=1?C:-C)")
+    field(OUT,  "$(P)G2:PS3:CurrSet PP")
 }

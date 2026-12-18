@@ -11,21 +11,24 @@ Phoebus widgets react to the mouse, and display scripts cannot see the keyboard.
 
 ## Try the demo
 
-You need Java 17 or later (JDK), Phoebus, and `softIoc` from EPICS base.
+![Demo screen](docs/img/demo.png)
 
-```bash
-softIoc -m P=HKDEMO: -d examples/hold_keys_demo.db
-```
+Two groups of simulated supplies, jogged from the keyboard:
 
-In a second terminal:
+| Group | Step down | Step up |
+|---|---|---|
+| 1 | Z | X |
+| 2 | `,` or `<` | `.` or `>` |
+
+You need Java 17 or later (JDK), Phoebus, and `softIoc` from EPICS base on your PATH.
 
 ```bash
 export PHOEBUS=/path/to/phoebus        # the folder holding product-*.jar
 ./build.sh $PHOEBUS/lib                # compiles, runs the self test, writes holdkeys.jar
-./run_phoebus.sh                       # opens the demo screen
+./run_demo.sh                          # starts the demo IOC and opens the screen
 ```
 
-Click the screen once, then hold UP or DOWN to count, and SPACE or F to light the lamp.
+Click a supply to select it, then hold a key. Hold X and `,` together to jog both groups at once. Close the window to stop the demo.
 
 ## Use it on your display
 
@@ -48,6 +51,8 @@ This is an operator convenience, not a safety system. Keep limits and interlocks
 | `test/holdkeys/` | Self test, run by `build.sh` |
 | `scripts/hold_keys.py` | Display script that installs the keys |
 | `examples/` | Demo screen and soft IOC database |
+| `run_demo.sh` | Starts the demo IOC and screen |
+| `run_phoebus.sh` | Starts Phoebus with the jar on its class path |
 | `docs/` | Guide, design and diagrams |
 
 ## Licence

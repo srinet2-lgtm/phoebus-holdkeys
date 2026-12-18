@@ -3,7 +3,8 @@
 #
 #   PHOEBUS=/path/to/phoebus ./run_phoebus.sh [Phoebus arguments]
 #
-# PHOEBUS is the folder holding product-*.jar. With no arguments it opens the demo.
+# PHOEBUS is the folder holding product-*.jar. With no arguments it opens the
+# demo screen (run_demo.sh also starts the demo IOC).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 JAR=$(ls "${PHOEBUS:?set PHOEBUS to the folder holding product-*.jar}"/product-*.jar 2>/dev/null | head -1)

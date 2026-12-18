@@ -50,7 +50,7 @@ This UML activity diagram shows the objects (green notes) that pass between the 
 
 **C. Key released, focus lost or display closed.** On release the PV is written "off", unless another held key still drives it. When the window loses focus, every active PV is written "off". When the display is closed or replaced, the next event or timer tick finds it, and `close` releases everything, stops the timer and removes the listeners.
 
-**D. In the IOC.** A `bo` with `HIGH` goes back to 0 by itself when the writes of 1 stop.
+**D. In the IOC.** A `bo` with `HIGH` goes back to 0 by itself when the writes of 1 stop. In the demo, `JogDir` works out the direction from `JogInc` and `JogDec`, and every 0.2 s a `calcout` adds or subtracts one step on the selected supply. The step size and rate belong to the IOC, not to the display.
 
 ## 4. Failure cases
 
